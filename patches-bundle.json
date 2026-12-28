@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T14:50:55",
-  "description": "## [1.0.1](https://github.com/BindingOx/reddit-tts-patches/releases/tag/v1.0.1) (2026-12-28)\n\n* **Reddit - Text to speech:** Fix reading that stopped or went silent, and player controls that disappeared. Reading now pauses when other media or a call starts\n* Based on Morphe Patches v2.8.0, for Reddit 2026.40.0",
-  "download_url": "https://github.com/BindingOx/reddit-tts-patches/releases/download/v1.0.1/patches-1.0.1.mpp",
+  "created_at": "2026-12-28T15:55:15",
+  "description": "## [1.0.2](https://github.com/BindingOx/reddit-tts-patches/releases/tag/v1.0.2) (2026-12-28)\n\n* **Reddit - Text to speech:** New voice panel with precise speed and pitch buttons and one-tap speeds\n* Based on Morphe Patches v2.8.0, for Reddit 2026.40.0",
+  "download_url": "https://github.com/BindingOx/reddit-tts-patches/releases/download/v1.0.2/patches-1.0.2.mpp",
   "signature_download_url": "",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

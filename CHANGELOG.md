@@ -1,3 +1,8 @@
+## [1.0.2](https://github.com/BindingOx/reddit-tts-patches/releases/tag/v1.0.2) (2026-12-28)
+
+* **Reddit - Text to speech:** New voice panel with precise speed and pitch buttons and one-tap speeds
+* Based on Morphe Patches v2.8.0, for Reddit 2026.40.0
+
 ## [1.0.1](https://github.com/BindingOx/reddit-tts-patches/releases/tag/v1.0.1) (2026-12-28)
 
 * **Reddit - Text to speech:** Fix reading that stopped or went silent, and player controls that disappeared. Reading now pauses when other media or a call starts
