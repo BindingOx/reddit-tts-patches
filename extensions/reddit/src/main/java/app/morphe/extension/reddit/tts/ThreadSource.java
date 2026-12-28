@@ -66,6 +66,8 @@ public final class ThreadSource implements SpeechReader.Source {
         final Object page;
         @Nullable
         Object tree;
+        @Nullable
+        List<String> rememberedOrder;
         final boolean treeMayLoadLater;
 
         Session(@Nullable String postId, @Nullable PostInfo post, @Nullable Object page,
@@ -206,12 +208,14 @@ public final class ThreadSource implements SpeechReader.Source {
             if (comment != null) {
                 String postId = comment.getPostId();
                 session = new Session(postId, findPost(postId), findPostPage(postId), tree, false);
+                rememberOrder(session, itemId);
                 return;
             }
         }
 
         session = new Session(itemId, findPost(itemId), findPostPage(itemId),
                 findTreeForPost(itemId), true);
+        rememberOrder(session, itemId);
     }
 
     /**
@@ -239,13 +243,31 @@ public final class ThreadSource implements SpeechReader.Source {
         if (current == null) return null;
         resolveTree(current);
 
-        List<String> ids = getReadableIds(current);
+        List<String> order = getOrderIds(current);
+        List<String> readable = getReadableIds(current);
         if (itemId == null) {
-            return ids.isEmpty() ? null : ids.get(0);
+            return readable.isEmpty() ? null : readable.get(0);
         }
-        int index = ids.indexOf(itemId);
-        if (index < 0 || index + 1 >= ids.size()) return null;
-        return ids.get(index + 1);
+
+        int index = order.indexOf(itemId);
+        if (index >= 0) {
+            current.rememberedOrder = new ArrayList<>(order);
+            for (int i = index + 1; i < order.size(); i++) {
+                String id = order.get(i);
+                if (readable.contains(id)) return id;
+            }
+            return null;
+        }
+
+        List<String> remembered = current.rememberedOrder;
+        if (remembered == null) return null;
+        int rememberedIndex = remembered.indexOf(itemId);
+        if (rememberedIndex < 0) return null;
+        for (int i = rememberedIndex + 1; i < remembered.size(); i++) {
+            String id = remembered.get(i);
+            if (readable.contains(id)) return id;
+        }
+        return null;
     }
 
     @Override
@@ -255,10 +277,27 @@ public final class ThreadSource implements SpeechReader.Source {
         if (current == null) return null;
         resolveTree(current);
 
-        List<String> ids = getReadableIds(current);
-        int index = ids.indexOf(itemId);
-        if (index <= 0) return null;
-        return ids.get(index - 1);
+        List<String> order = getOrderIds(current);
+        List<String> readable = getReadableIds(current);
+        int index = itemId != null ? order.indexOf(itemId) : -1;
+        if (index >= 0) {
+            current.rememberedOrder = new ArrayList<>(order);
+            for (int i = index - 1; i >= 0; i--) {
+                String id = order.get(i);
+                if (readable.contains(id)) return id;
+            }
+            return null;
+        }
+
+        List<String> remembered = current.rememberedOrder;
+        if (remembered == null || itemId == null) return null;
+        int rememberedIndex = remembered.indexOf(itemId);
+        if (rememberedIndex < 0) return null;
+        for (int i = rememberedIndex - 1; i >= 0; i--) {
+            String id = remembered.get(i);
+            if (readable.contains(id)) return id;
+        }
+        return null;
     }
 
     @Override
@@ -293,6 +332,33 @@ public final class ThreadSource implements SpeechReader.Source {
         if (current.tree == null && current.treeMayLoadLater) {
             current.tree = findTreeForPost(current.postId);
         }
+    }
+
+    private void rememberOrder(Session current, @Nullable String itemId) {
+        if (itemId == null) return;
+        List<String> order = getOrderIds(current);
+        if (order.contains(itemId)) {
+            current.rememberedOrder = new ArrayList<>(order);
+        }
+    }
+
+    private List<String> getOrderIds(Session current) {
+        List<String> ids = new ArrayList<>();
+        if (current.post != null && current.postId != null) {
+            ids.add(current.postId);
+        }
+
+        if (current.tree != null) {
+            List<String> visibleIds = treeAccess.getVisibleCommentIds(current.tree);
+            if (visibleIds != null) {
+                for (String id : visibleIds) {
+                    if (id != null) {
+                        ids.add(id);
+                    }
+                }
+            }
+        }
+        return ids;
     }
 
     private List<String> getReadableIds(Session current) {

@@ -43,6 +43,7 @@ import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 import app.morphe.extension.reddit.patches.TextToSpeechPatch;
+import app.morphe.extension.reddit.settings.RedditActivityHook;
 import app.morphe.extension.reddit.settings.Settings;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
@@ -423,7 +424,7 @@ public final class SpeechPlayerBar extends LinearLayout {
                 return;
             }
 
-            final Activity activity = Utils.getActivity();
+            final Activity activity = RedditActivityHook.getFrontActivity();
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
                 removeBar();
                 return;

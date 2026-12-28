@@ -34,7 +34,7 @@ public class ThreadSourceTest {
         final String id;
         final String postId;
         final String body;
-        final boolean collapsed;
+        boolean collapsed;
 
         FakeComment(String id, String postId, String body, boolean collapsed) {
             this.id = id;
@@ -204,7 +204,59 @@ public class ThreadSourceTest {
     }
 
     @Test
-    public void disappearedItemReturnsNull() {
+    public void currentCommentCollapsedAfterStart() {
+        Fixture f = new Fixture();
+        f.source.addPostPage(new FakePage(new FakePost("t3_post", "")));
+        FakeTree tree = new FakeTree()
+                .addComment(new FakeComment("t1_a", "t3_post", "Comment A", false))
+                .addComment(new FakeComment("t1_b", "t3_post", "Comment B", false))
+                .addComment(new FakeComment("t1_c", "t3_post", "Comment C", false));
+        f.source.addCommentTree(tree);
+        f.source.start("t1_b");
+
+        tree.comments.get("t1_b").collapsed = true;
+
+        assertEquals("t1_c", f.source.next("t1_b"));
+        assertEquals("t1_a", f.source.previous("t1_b"));
+    }
+
+    @Test
+    public void parentCollapsedWhileChildIsRead() {
+        Fixture f = new Fixture();
+        f.source.addPostPage(new FakePage(new FakePost("t3_post", "")));
+        FakeTree tree = new FakeTree()
+                .addComment(new FakeComment("t1_parent", "t3_post", "Parent", false))
+                .addComment(new FakeComment("t1_child", "t3_post", "Child", false))
+                .addComment(new FakeComment("t1_sibling", "t3_post", "Sibling", false))
+                .addComment(new FakeComment("t1_next", "t3_post", "Next", false));
+        f.source.addCommentTree(tree);
+        f.source.start("t1_child");
+
+        tree.comments.get("t1_parent").collapsed = true;
+        tree.visibleIds.remove("t1_child");
+        tree.visibleIds.remove("t1_sibling");
+
+        assertEquals("t1_next", f.source.next("t1_child"));
+        assertEquals("t3_post", f.source.previous("t1_child"));
+    }
+
+    @Test
+    public void lastCommentCollapsed() {
+        Fixture f = new Fixture();
+        f.source.addPostPage(new FakePage(new FakePost("t3_post", "")));
+        FakeTree tree = new FakeTree()
+                .addComment(new FakeComment("t1_a", "t3_post", "Comment A", false))
+                .addComment(new FakeComment("t1_b", "t3_post", "Comment B", false));
+        f.source.addCommentTree(tree);
+        f.source.start("t1_b");
+
+        tree.comments.get("t1_b").collapsed = true;
+
+        assertNull(f.source.next("t1_b"));
+    }
+
+    @Test
+    public void disappearedItemNavigatesUsingRememberedOrder() {
         Fixture f = new Fixture();
         f.source.addPostPage(new FakePage(new FakePost("t3_post", "")));
         FakeTree tree = new FakeTree()
@@ -218,8 +270,20 @@ public class ThreadSourceTest {
         tree.comments.remove("t1_a");
 
         assertNull(f.source.getMarkdown("t1_a"));
-        assertNull(f.source.next("t1_a"));
-        assertNull(f.source.previous("t1_a"));
+        assertEquals("t1_b", f.source.next("t1_a"));
+        assertEquals("t3_post", f.source.previous("t1_a"));
+    }
+
+    @Test
+    public void neverSeenItemReturnsNull() {
+        Fixture f = new Fixture();
+        f.source.addPostPage(new FakePage(new FakePost("t3_post", "")));
+        f.source.addCommentTree(new FakeTree()
+                .addComment(new FakeComment("t1_a", "t3_post", "Comment A", false)));
+        f.source.start("t3_post");
+
+        assertNull(f.source.next("t1_unknown"));
+        assertNull(f.source.previous("t1_unknown"));
     }
 
     @Test

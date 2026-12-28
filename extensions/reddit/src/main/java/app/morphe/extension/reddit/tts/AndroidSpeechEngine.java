@@ -32,8 +32,10 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
     private static final int DELIMITER_BEEP_VOLUME = 40;
     private static final int DELIMITER_BEEP_DURATION_MS = 100;
     private static final long DELIMITER_BEEP_RELEASE_DELAY_MS = 150L;
+    private static final long WATCHDOG_INTERVAL_MS = 1000L;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final UtteranceWatchdog watchdog = new UtteranceWatchdog();
 
     @Nullable
     private TextToSpeech textToSpeech;
@@ -128,6 +130,7 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
 
     private void handleInitFailure() {
         cancelWaitingToast();
+        watchdog.clear();
         ready = false;
         pendingText = null;
         pendingUtteranceId = null;
@@ -187,8 +190,17 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
         tts.setSpeechRate(SpeechSettings.clamp(Settings.TEXT_TO_SPEECH_SPEED.get()));
         int result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
         if (result == TextToSpeech.ERROR) {
-            notifyUtteranceDone(generation, utteranceId);
+            if (watchdog.canRetry(utteranceId)) {
+                Logger.printDebug(() -> "Speech failed, retrying " + utteranceId);
+                shutdown();
+                speak(text, utteranceId);
+            } else {
+                notifyUtteranceDone(generation, utteranceId);
+            }
+            return;
         }
+        watchdog.begin(utteranceId);
+        scheduleWatchdogCheck(tts, text, utteranceId, generation, false);
     }
 
     @Override
@@ -213,7 +225,31 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
                 DELIMITER_DURATION_MS, TextToSpeech.QUEUE_FLUSH, utteranceId);
         if (result == TextToSpeech.ERROR) {
             notifyUtteranceDone(generation, utteranceId);
+            return;
         }
+        watchdog.begin(utteranceId);
+        scheduleWatchdogCheck(tts, null, utteranceId, generation, true);
+    }
+
+    private void scheduleWatchdogCheck(final TextToSpeech tts, @Nullable final String text,
+                                       final String utteranceId, final int generation,
+                                       final boolean delimiter) {
+        mainHandler.postDelayed(() -> {
+            if (generation != instanceGeneration || !watchdog.isActive(utteranceId)) return;
+            if (watchdog.isStalled(tts.isSpeaking())) {
+                if (delimiter) {
+                    notifyUtteranceDone(generation, utteranceId);
+                } else if (watchdog.canRetry(utteranceId)) {
+                    Logger.printDebug(() -> "Speech stalled, retrying " + utteranceId);
+                    shutdown();
+                    speak(text, utteranceId);
+                } else {
+                    notifyUtteranceDone(generation, utteranceId);
+                }
+                return;
+            }
+            scheduleWatchdogCheck(tts, text, utteranceId, generation, delimiter);
+        }, WATCHDOG_INTERVAL_MS);
     }
 
     private void playDelimiterBeep() {
@@ -244,6 +280,7 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
     @Override
     public void stop() {
         cancelWaitingToast();
+        watchdog.clear();
         pendingText = null;
         pendingUtteranceId = null;
         pendingDelimiterUtteranceId = null;
@@ -258,6 +295,7 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
      */
     public void shutdown() {
         cancelWaitingToast();
+        watchdog.clear();
         pendingText = null;
         pendingUtteranceId = null;
         pendingDelimiterUtteranceId = null;
@@ -273,6 +311,9 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
     private void notifyUtteranceDone(final int generation, final String utteranceId) {
         mainHandler.post(() -> {
             if (generation != instanceGeneration) return;
+            if (watchdog.isActive(utteranceId)) {
+                watchdog.clear();
+            }
             SpeechReader currentReader = reader;
             if (currentReader != null) {
                 currentReader.onUtteranceDone(utteranceId);

@@ -37,8 +37,10 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 import app.morphe.extension.reddit.settings.Settings;
+import app.morphe.extension.reddit.tts.AndroidAudioFocus;
 import app.morphe.extension.reddit.tts.AndroidSpeechEngine;
 import app.morphe.extension.reddit.tts.SentenceLocator;
+import app.morphe.extension.reddit.tts.SpeechAudioFocus;
 import app.morphe.extension.reddit.tts.SpeechPlayerBar;
 import app.morphe.extension.reddit.tts.SpeechService;
 import app.morphe.extension.reddit.tts.SpeechReader;
@@ -202,6 +204,10 @@ public final class TextToSpeechPatch {
             try {
                 THREAD_SOURCE.onStateChanged(state);
                 SpeechService.onStateChanged(state, reader);
+                SpeechAudioFocus audioFocus = speechAudioFocus;
+                if (audioFocus != null) {
+                    audioFocus.onStateChanged(state);
+                }
                 SpeechPlayerBar.onStateChanged(state, reader);
                 final boolean shouldHide = state != SpeechReader.State.STOPPED;
                 Utils.runOnMainThread(() -> {
@@ -248,6 +254,8 @@ public final class TextToSpeechPatch {
     private static SpeechReader reader;
     @Nullable
     private static AndroidSpeechEngine engine;
+    @Nullable
+    private static SpeechAudioFocus speechAudioFocus;
     private static boolean settingsChangeListenerRegistered;
     private static final SettingsChangeListener SETTINGS_CHANGE_LISTENER =
             new SettingsChangeListener(() -> {
@@ -856,6 +864,8 @@ public final class TextToSpeechPatch {
             }
             if (context instanceof Activity) {
                 Activity activity = (Activity) context;
+                // The activity is recreated on a configuration change and the page comes back.
+                if (activity.isChangingConfigurations()) return;
                 // If the screen turns off, the page is detached before the window loses focus.
                 final boolean inBackground = !activity.hasWindowFocus()
                         || !activity.getSystemService(PowerManager.class).isInteractive();
@@ -956,10 +966,15 @@ public final class TextToSpeechPatch {
     private static SpeechReader getReader() {
         if (reader == null) {
             AndroidSpeechEngine newEngine = new AndroidSpeechEngine();
+            AndroidAudioFocus audioFocus = new AndroidAudioFocus();
             SpeechReader newReader = new SpeechReader(
                     THREAD_SOURCE, newEngine, LISTENER, DELIMITER_ENABLED);
             newEngine.setReader(newReader);
+            SpeechAudioFocus newAudioFocus =
+                    new SpeechAudioFocus(audioFocus, newReader::pause, newReader::resume);
+            audioFocus.setSpeechAudioFocus(newAudioFocus);
             engine = newEngine;
+            speechAudioFocus = newAudioFocus;
             reader = newReader;
             if (!settingsChangeListenerRegistered) {
                 SETTINGS_CHANGE_LISTENER.register();
