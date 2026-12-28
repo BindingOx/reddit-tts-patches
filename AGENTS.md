@@ -21,6 +21,7 @@ Extension code is in `extensions/reddit/src/main/java/app/morphe/extension/reddi
 | `tts/AndroidSpeechEngine.java`, `UtteranceWatchdog.java` | Talks to Android's speech engine, restarts it if it dies |
 | `tts/SpeechAudioFocus.java`, `tts/AndroidAudioFocus.java` | Pauses reading when other media or calls start |
 | `tts/SpeechPlayerBar.java` | Player bar in the app |
+| `tts/SpeechVoicePanel.java` | Speed, pitch, volume and voice controls opened from the bar |
 | `tts/SpeechService.java` | Foreground service, notification buttons, wake lock |
 
 The bytecode hooks are in `patches/src/main/kotlin/app/morphe/patches/reddit/layout/texttospeech/`.
