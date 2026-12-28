@@ -18,6 +18,7 @@ import app.morphe.extension.reddit.patches.CommentEmojiReplyPatch;
 import app.morphe.extension.reddit.patches.FullScreenReplyPatch;
 import app.morphe.extension.reddit.patches.HideCommentFlairsAndBadgesPatch;
 import app.morphe.extension.reddit.patches.RememberCollapsedCommentsPatch;
+import app.morphe.extension.reddit.patches.TextToSpeechPatch;
 import app.morphe.extension.reddit.settings.Settings;
 
 @SuppressWarnings("deprecation")
@@ -35,6 +36,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 CommentEmojiReplyPatch.isPatchIncluded() ||
                 FullScreenReplyPatch.isPatchIncluded() ||
                 ColorizeCommentIndentLinesPatch.isPatchIncluded() ||
+                TextToSpeechPatch.isPatchIncluded() ||
                 RememberCollapsedCommentsPatch.isPatchIncluded();
     }
 
@@ -60,6 +62,12 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
         if (ColorizeCommentIndentLinesPatch.isPatchIncluded()) {
             addSwitches(group, Settings.COLORIZE_COMMENT_INDENT_LINES);
             addIndentedList(group, Settings.COLORIZE_COMMENT_INDENT_LINES_PALETTE);
+        }
+
+        if (TextToSpeechPatch.isPatchIncluded()) {
+            addSwitches(group, Settings.TEXT_TO_SPEECH);
+            addIndentedSwitch(group, Settings.TEXT_TO_SPEECH_DELIMITER_SOUND);
+            addIndentedSwitch(group, Settings.TEXT_TO_SPEECH_HEADSET_BUTTON);
         }
     }
 

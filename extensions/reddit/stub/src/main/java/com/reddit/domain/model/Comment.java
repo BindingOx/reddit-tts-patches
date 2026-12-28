@@ -6,6 +6,14 @@ public final class Comment extends IComment {
         throw new UnsupportedOperationException("Stub");
     }
 
+    public String getLinkKindWithId() {
+        throw new UnsupportedOperationException("Stub");
+    }
+
+    public String getBody() {
+        throw new UnsupportedOperationException("Stub");
+    }
+
     public boolean getCollapsed() {
         throw new UnsupportedOperationException("Stub");
     }

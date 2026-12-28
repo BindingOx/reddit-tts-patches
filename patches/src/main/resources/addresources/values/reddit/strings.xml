@@ -139,6 +139,32 @@ Second \"item\" text"</string>
     <string name="morphe_collapse_all_comments_scope_entry_replies">Replies (top comments stay open)</string>
     <string name="morphe_collapse_all_comments_scope_entry_nested_replies">Replies to replies (direct replies stay open)</string>
 
+    <!-- layout.texttospeech.textToSpeechPatch -->
+    <string name="morphe_text_to_speech_title">Text to speech</string>
+    <string name="morphe_text_to_speech_channel">Text to speech playback</string>
+    <string name="morphe_text_to_speech_summary">Shows buttons that read posts and comments aloud</string>
+    <string name="morphe_text_to_speech_button">Read aloud</string>
+    <string name="morphe_text_to_speech_init_failed">Failed to start text to speech</string>
+    <string name="morphe_text_to_speech_initializing">Starting text to speech…</string>
+    <string name="morphe_text_to_speech_delimiter_sound_title">Sound between comments</string>
+    <string name="morphe_text_to_speech_delimiter_sound_summary">Plays a short sound before the next comment is read</string>
+    <string name="morphe_text_to_speech_headset_button_title">Headset button</string>
+    <string name="morphe_text_to_speech_headset_button_summary">The headset button plays and pauses reading</string>
+    <string name="morphe_text_to_speech_stop">Stop</string>
+    <string name="morphe_text_to_speech_previous_comment">Previous comment</string>
+    <string name="morphe_text_to_speech_previous_sentence">Previous sentence</string>
+    <string name="morphe_text_to_speech_play">Play</string>
+    <string name="morphe_text_to_speech_pause">Pause</string>
+    <string name="morphe_text_to_speech_next_sentence">Next sentence</string>
+    <string name="morphe_text_to_speech_next_comment">Next comment</string>
+    <string name="morphe_text_to_speech_voice_settings">Voice settings</string>
+    <string name="morphe_text_to_speech_pitch_label">Pitch : %s</string>
+    <string name="morphe_text_to_speech_speed_label">Speed : %s</string>
+    <string name="morphe_text_to_speech_volume_label">Volume : %s</string>
+    <string name="morphe_text_to_speech_reset">Reset</string>
+    <string name="morphe_text_to_speech_change_voice">Change voice</string>
+    <string name="morphe_text_to_speech_voice_settings_failed">Cannot open text to speech settings</string>
+
     <!-- layout.commentflair.hideCommentFlairsAndBadgesPatch -->
     <string name="morphe_hide_comment_avatars_title">Hide user avatars in comments</string>
     <string name="morphe_hide_comment_avatars_summary">Hides the avatar next to the names of comment authors</string>

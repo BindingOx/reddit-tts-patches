@@ -373,6 +373,17 @@ public final class ShowPostTextInFeedPatch {
      * the same way Reddit joins the lines of the preview text of text posts.
      */
     static String toPlainText(@Nullable String markdown) {
+        String text = toUncutPlainText(markdown);
+        if (text.length() > MAX_TEXT_LENGTH) {
+            text = text.substring(0, MAX_TEXT_LENGTH);
+        }
+        return text;
+    }
+
+    /**
+     * Converts the Markdown of a post to a single line of plain text without cutting it.
+     */
+    public static String toUncutPlainText(@Nullable String markdown) {
         if (markdown == null || markdown.isEmpty()) return "";
 
         // &amp; is last, so an escaped entity such as &amp;lt; stays as the text &lt;
@@ -416,11 +427,6 @@ public final class ShowPostTextInFeedPatch {
                     ? (char) (c - ESCAPED_CHARACTER_OFFSET)
                     : c);
         }
-        text = plain.toString();
-
-        if (text.length() > MAX_TEXT_LENGTH) {
-            text = text.substring(0, MAX_TEXT_LENGTH);
-        }
-        return text;
+        return plain.toString();
     }
 }

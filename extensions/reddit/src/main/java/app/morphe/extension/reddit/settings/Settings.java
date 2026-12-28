@@ -194,6 +194,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SWIPE_UP_FOR_COMMENTS = new BooleanSetting("morphe_swipe_up_for_comments", FALSE, true);
     public static final BooleanSetting TABLET_GRID_FEED = new BooleanSetting("morphe_tablet_grid_feed", TRUE);
     public static final EnumSetting<GridColumns> TABLET_GRID_COLUMNS = new EnumSetting<>("morphe_tablet_grid_columns", GridColumns.AUTO, parent(TABLET_GRID_FEED));
+    public static final BooleanSetting TEXT_TO_SPEECH = new BooleanSetting("morphe_text_to_speech", TRUE);
+    public static final BooleanSetting TEXT_TO_SPEECH_DELIMITER_SOUND =
+            new BooleanSetting("morphe_text_to_speech_delimiter_sound", TRUE, parent(TEXT_TO_SPEECH));
+    public static final BooleanSetting TEXT_TO_SPEECH_HEADSET_BUTTON =
+            new BooleanSetting("morphe_text_to_speech_headset_button", TRUE, parent(TEXT_TO_SPEECH));
+    public static final FloatSetting TEXT_TO_SPEECH_PITCH = new FloatSetting("morphe_text_to_speech_pitch", 1.0f);
+    public static final FloatSetting TEXT_TO_SPEECH_SPEED = new FloatSetting("morphe_text_to_speech_speed", 1.0f);
     public static final EnumSetting<ThemeAccent> THEME_ACCENT = new EnumSetting<>("morphe_theme_accent", ThemeAccent.APP_DEFAULT, true);
     public static final StringSetting THEME_ACCENT_COLOR = new StringSetting("morphe_theme_accent_color", "#6750A4", true, new CustomColorAvailability(THEME_ACCENT, ThemeAccent.CUSTOM));
     public static final EnumSetting<ThemeBackground> THEME_DARK = new EnumSetting<>("morphe_theme_dark", ThemeBackground.APP_DEFAULT, true);

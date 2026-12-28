@@ -34,15 +34,19 @@ val feedAutoScrollPatch = patch(
     execute {
         // region Button.
 
+        MainActivityOnResumeFingerprint.clearMatch()
         MainActivityOnResumeFingerprint.method.addInstruction(
             0,
             "invoke-static { p0 }, $EXTENSION_CLASS->onMainActivityResumed(Landroid/app/Activity;)V"
         )
+        MainActivityOnResumeFingerprint.clearMatch()
 
+        MainActivityOnPauseFingerprint.clearMatch()
         MainActivityOnPauseFingerprint.method.addInstruction(
             0,
             "invoke-static { }, $EXTENSION_CLASS->onMainActivityPaused()V"
         )
+        MainActivityOnPauseFingerprint.clearMatch()
 
         NavBarStateChangeFingerprint.method.addInstruction(
             0,

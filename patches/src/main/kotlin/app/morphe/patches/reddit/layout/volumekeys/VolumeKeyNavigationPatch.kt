@@ -56,6 +56,7 @@ val volumeKeyNavigationPatch = patch(
             )
         }
 
+        AppCompatActivityDispatchKeyEventFingerprint.clearMatch()
         AppCompatActivityDispatchKeyEventFingerprint.method.addInstructions(
             0,
             """
@@ -67,6 +68,7 @@ val volumeKeyNavigationPatch = patch(
                 nop
             """
         )
+        AppCompatActivityDispatchKeyEventFingerprint.clearMatch()
 
         // Comments: reuse the "next comment" jump. For the previous comment, the extension
         // searches the comments before the current position instead of after it.
