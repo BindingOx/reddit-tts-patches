@@ -1,3 +1,8 @@
+## [1.0.0](https://github.com/BindingOx/reddit-tts-patches/releases/tag/v1.0.0) (2026-12-28)
+
+* **Reddit:** Add `Text to speech` patch, which reads posts and comments aloud
+* Based on Morphe Patches v2.8.0, for Reddit 2026.40.0
+
 ## [2.8.0](https://github.com/MorpheApp/morphe-patches/compare/v2.7.0...v2.8.0) (2026-12-25)
 
 ### ✨ New Features
