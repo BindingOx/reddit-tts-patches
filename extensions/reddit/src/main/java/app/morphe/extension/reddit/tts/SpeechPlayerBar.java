@@ -20,7 +20,6 @@ import android.graphics.Insets;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.media.AudioManager;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -28,19 +27,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
-import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
-import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
-import java.util.Locale;
 
 import app.morphe.extension.reddit.patches.TextToSpeechPatch;
 import app.morphe.extension.reddit.settings.RedditActivityHook;
@@ -96,20 +91,13 @@ public final class SpeechPlayerBar extends LinearLayout {
     @Nullable
     private final ViewGroup.MarginLayoutParams appRootLayoutParams;
     private final int originalBottomMargin;
-    private final AudioManager audioManager;
     private int appliedBottomMargin;
 
     private final int iconColor;
     private final int rippleColor;
     private final int dividerColor;
 
-    private LinearLayout panel;
-    private TextView pitchLabel;
-    private TextView speedLabel;
-    private TextView volumeLabel;
-    private SeekBar pitchSeekBar;
-    private SeekBar speedSeekBar;
-    private SeekBar volumeSeekBar;
+    private SpeechVoicePanel panel;
     private ImageButton previousCommentButton;
     private ImageButton nextCommentButton;
     private ImageButton playPauseButton;
@@ -141,7 +129,6 @@ public final class SpeechPlayerBar extends LinearLayout {
         this.activity = activity;
         this.reader = reader;
         this.content = content;
-        this.audioManager = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
 
         final int backgroundColor = getThemeColor(activity, android.R.attr.colorBackground, Color.BLACK);
         iconColor = getThemeColor(activity, android.R.attr.textColorPrimary, Color.WHITE);
@@ -180,7 +167,8 @@ public final class SpeechPlayerBar extends LinearLayout {
         divider.setBackgroundColor(dividerColor);
         addView(divider, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Dim.dp1));
 
-        panel = createVoicePanel();
+        panel = new SpeechVoicePanel(activity, iconColor, backgroundColor,
+                this::restartCurrentSentenceIfPlaying, this::changeVoice);
         panel.setVisibility(GONE);
         addView(panel, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -202,104 +190,6 @@ public final class SpeechPlayerBar extends LinearLayout {
         attached = true;
         content.addView(this, barParams);
         post(this::updateWindowMetrics);
-    }
-
-    private LinearLayout createVoicePanel() {
-        LinearLayout voicePanel = new LinearLayout(activity);
-        voicePanel.setOrientation(VERTICAL);
-        voicePanel.setPadding(Dim.dp16, Dim.dp8, Dim.dp16, Dim.dp8);
-
-        pitchLabel = createValueLabel();
-        pitchSeekBar = createSlider();
-        pitchSeekBar.setMax(SpeechSettings.MAX_PROGRESS);
-        pitchSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                pitchLabel.setText(formatFloatLabel(
-                        "morphe_text_to_speech_pitch_label",
-                        SpeechSettings.valueForProgress(progress)));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                Settings.TEXT_TO_SPEECH_PITCH.save(
-                        SpeechSettings.valueForProgress(seekBar.getProgress()));
-                restartCurrentSentenceIfPlaying();
-            }
-        });
-        voicePanel.addView(pitchLabel);
-        voicePanel.addView(pitchSeekBar);
-
-        speedLabel = createValueLabel();
-        speedSeekBar = createSlider();
-        speedSeekBar.setMax(SpeechSettings.MAX_PROGRESS);
-        speedSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                speedLabel.setText(formatFloatLabel(
-                        "morphe_text_to_speech_speed_label",
-                        SpeechSettings.valueForProgress(progress)));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                Settings.TEXT_TO_SPEECH_SPEED.save(
-                        SpeechSettings.valueForProgress(seekBar.getProgress()));
-                restartCurrentSentenceIfPlaying();
-            }
-        });
-        voicePanel.addView(speedLabel);
-        voicePanel.addView(speedSeekBar);
-
-        volumeLabel = createValueLabel();
-        volumeSeekBar = createSlider();
-        volumeSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                volumeLabel.setText(formatIntLabel(
-                        "morphe_text_to_speech_volume_label", progress));
-                if (fromUser) {
-                    try {
-                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, progress, 0);
-                    } catch (Exception ex) {
-                        Logger.printException(() -> "Failed to set volume", ex);
-                    }
-                }
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-            }
-        });
-        voicePanel.addView(volumeLabel);
-        voicePanel.addView(volumeSeekBar);
-
-        LinearLayout voiceButtons = new LinearLayout(activity);
-        voiceButtons.setOrientation(HORIZONTAL);
-
-        Button resetButton = createTextButton("morphe_text_to_speech_reset", this::resetPitchAndSpeed);
-        voiceButtons.addView(resetButton, new LayoutParams(0, Dim.dp48, 1f));
-
-        Button changeVoiceButton = createTextButton(
-                "morphe_text_to_speech_change_voice", this::changeVoice);
-        voiceButtons.addView(changeVoiceButton, new LayoutParams(0, Dim.dp48, 1f));
-
-        voicePanel.addView(voiceButtons, new LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        return voicePanel;
     }
 
     private LinearLayout createButtonRow() {
@@ -338,17 +228,6 @@ public final class SpeechPlayerBar extends LinearLayout {
         return new LayoutParams(0, Dim.dp(BUTTON_ROW_HEIGHT_DP), 1f);
     }
 
-    private TextView createValueLabel() {
-        TextView label = new TextView(activity);
-        label.setTextColor(iconColor);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        return label;
-    }
-
-    private SeekBar createSlider() {
-        return new SeekBar(activity);
-    }
-
     private ImageButton createIconButton(int icon, int iconSizeDp, String descriptionKey,
                                          Runnable action) {
         ImageButton button = new ImageButton(activity);
@@ -363,23 +242,6 @@ public final class SpeechPlayerBar extends LinearLayout {
         button.setBackground(createRippleBackground());
         button.setContentDescription(str(descriptionKey));
         button.setMinimumHeight(buttonHeight);
-        button.setOnClickListener(v -> {
-            try {
-                action.run();
-            } catch (Exception ex) {
-                Logger.printException(() -> "Speech bar button failure", ex);
-            }
-        });
-        return button;
-    }
-
-    private Button createTextButton(String textKey, Runnable action) {
-        Button button = new Button(activity);
-        button.setAllCaps(false);
-        button.setText(str(textKey));
-        button.setTextColor(iconColor);
-        button.setBackground(createRippleBackground());
-        button.setMinimumHeight(Dim.dp48);
         button.setOnClickListener(v -> {
             try {
                 action.run();
@@ -407,14 +269,6 @@ public final class SpeechPlayerBar extends LinearLayout {
         return value.resourceId != 0
                 ? context.getColor(value.resourceId)
                 : defaultColor;
-    }
-
-    private static String formatFloatLabel(String key, float value) {
-        return str(key, String.format(Locale.getDefault(), "%.2f", value));
-    }
-
-    private static String formatIntLabel(String key, int value) {
-        return str(key, String.format(Locale.getDefault(), "%d", value));
     }
 
     public static void onStateChanged(SpeechReader.State state, @Nullable SpeechReader reader) {
@@ -505,45 +359,10 @@ public final class SpeechPlayerBar extends LinearLayout {
         if (panel.getVisibility() == VISIBLE) {
             panel.setVisibility(GONE);
         } else {
-            openVoicePanel();
+            panel.refresh();
+            panel.setVisibility(VISIBLE);
         }
         updateRootMargin();
-    }
-
-    private void openVoicePanel() {
-        setPitchSlider(SpeechSettings.clamp(Settings.TEXT_TO_SPEECH_PITCH.get()));
-        setSpeedSlider(SpeechSettings.clamp(Settings.TEXT_TO_SPEECH_SPEED.get()));
-
-        final int maxVolume = Math.max(0, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-        volumeSeekBar.setMax(maxVolume);
-        final int currentVolume = Math.max(0, Math.min(maxVolume,
-                audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)));
-        volumeSeekBar.setProgress(currentVolume);
-        volumeLabel.setText(formatIntLabel("morphe_text_to_speech_volume_label", currentVolume));
-
-        panel.setVisibility(VISIBLE);
-    }
-
-    private void setPitchSlider(float value) {
-        final int progress = SpeechSettings.progressForValue(value);
-        pitchSeekBar.setProgress(progress);
-        pitchLabel.setText(formatFloatLabel(
-                "morphe_text_to_speech_pitch_label", SpeechSettings.valueForProgress(progress)));
-    }
-
-    private void setSpeedSlider(float value) {
-        final int progress = SpeechSettings.progressForValue(value);
-        speedSeekBar.setProgress(progress);
-        speedLabel.setText(formatFloatLabel(
-                "morphe_text_to_speech_speed_label", SpeechSettings.valueForProgress(progress)));
-    }
-
-    private void resetPitchAndSpeed() {
-        Settings.TEXT_TO_SPEECH_PITCH.save(SpeechSettings.DEFAULT_VALUE);
-        Settings.TEXT_TO_SPEECH_SPEED.save(SpeechSettings.DEFAULT_VALUE);
-        setPitchSlider(SpeechSettings.DEFAULT_VALUE);
-        setSpeedSlider(SpeechSettings.DEFAULT_VALUE);
-        restartCurrentSentenceIfPlaying();
     }
 
     private void restartCurrentSentenceIfPlaying() {

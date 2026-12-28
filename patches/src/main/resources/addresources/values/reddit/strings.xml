@@ -158,9 +158,13 @@ Second \"item\" text"</string>
     <string name="morphe_text_to_speech_next_sentence">Next sentence</string>
     <string name="morphe_text_to_speech_next_comment">Next comment</string>
     <string name="morphe_text_to_speech_voice_settings">Voice settings</string>
-    <string name="morphe_text_to_speech_pitch_label">Pitch : %s</string>
-    <string name="morphe_text_to_speech_speed_label">Speed : %s</string>
-    <string name="morphe_text_to_speech_volume_label">Volume : %s</string>
+    <string name="morphe_text_to_speech_pitch_label">Pitch</string>
+    <string name="morphe_text_to_speech_speed_label">Speed</string>
+    <string name="morphe_text_to_speech_volume_label">Volume</string>
+    <string name="morphe_text_to_speech_slower">Slower</string>
+    <string name="morphe_text_to_speech_faster">Faster</string>
+    <string name="morphe_text_to_speech_lower_pitch">Lower pitch</string>
+    <string name="morphe_text_to_speech_higher_pitch">Higher pitch</string>
     <string name="morphe_text_to_speech_reset">Reset</string>
     <string name="morphe_text_to_speech_change_voice">Change voice</string>
     <string name="morphe_text_to_speech_voice_settings_failed">Cannot open text to speech settings</string>

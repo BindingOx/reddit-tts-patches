@@ -186,8 +186,8 @@ public final class AndroidSpeechEngine implements SpeechReader.Engine {
     }
 
     private void speakNow(TextToSpeech tts, String text, String utteranceId, int generation) {
-        tts.setPitch(SpeechSettings.clamp(Settings.TEXT_TO_SPEECH_PITCH.get()));
-        tts.setSpeechRate(SpeechSettings.clamp(Settings.TEXT_TO_SPEECH_SPEED.get()));
+        tts.setPitch(SpeechSettings.clampPitch(Settings.TEXT_TO_SPEECH_PITCH.get()));
+        tts.setSpeechRate(SpeechSettings.clampSpeed(Settings.TEXT_TO_SPEECH_SPEED.get()));
         int result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
         if (result == TextToSpeech.ERROR) {
             if (watchdog.canRetry(utteranceId)) {
